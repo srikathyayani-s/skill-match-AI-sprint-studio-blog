@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Sprint Studio — How Skill Matching Connects Companies and Professionals</title>
+  <meta name="description" content="How AI Sprint Studio matches skilled professionals to short, focused AI sprints for startups and small companies — and why it works.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F4EDE2;
+      --ink: #1A1612;
+      --rule: #1A1612;
+      --muted: #6B5C4E;
+      --accent: #B6471F;
+      --accent-soft: #E5D6C5;
+      --card: #FBF6EC;
+    }
+    [data-theme="dark"] {
+      --paper: #13110E;
+      --ink: #F2EAD9;
+      --rule: #3A322A;
+      --muted: #9A8C7A;
+      --accent: #E2754A;
+      --accent-soft: #241B14;
+      --card: #1B1815;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; scroll-behavior: smooth; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      font-feature-settings: 'ss01';
+      transition: background .25s, color .25s;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 48px; }
+    @media (max-width: 720px) { .wrap { padding: 0 22px; } }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in oklab, var(--paper) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; padding: 14px 0;
+    }
+    .nav-logo {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px; font-weight: 600; letter-spacing: -0.02em;
+    }
+    .nav-logo em { color: var(--accent); font-style: italic; }
+    .nav-links {
+      display: flex; gap: 22px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .nav-links a { transition: color .12s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-right { display: flex; gap: 10px; align-items: center; }
+    @media (max-width: 900px) { .nav-links { display: none; } }
+
+    .theme-toggle {
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid var(--rule); background: transparent;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink); transition: background .12s;
+    }
+    .theme-toggle:hover { background: var(--accent-soft); }
+
+    .linkchip {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ink); padding: 6px 14px;
+      border: 1px solid var(--rule); border-radius: 4px;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .12s, color .12s, border-color .12s;
+      cursor: pointer; background: transparent; white-space: nowrap;
+    }
+    .linkchip:hover { background: var(--ink); color: var(--paper); }
+    .linkchip.primary { background: var(--ink); color: var(--paper); }
+    .linkchip.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── BLOG LAYOUT ── */
+    .blog-header {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 72px 48px 56px;
+    }
+    @media (max-width: 720px) { .blog-header { padding: 48px 22px 40px; } }
+
+    .blog-eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 20px;
+    }
+
+    .blog-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(36px, 5.5vw, 68px);
+      font-weight: 500; letter-spacing: -0.03em;
+      line-height: 1.05; margin-bottom: 24px;
+    }
+    .blog-title em { color: var(--accent); font-style: italic; }
+
+    .blog-subtitle {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 400; font-style: italic;
+      color: var(--muted); line-height: 1.45;
+      margin-bottom: 32px; letter-spacing: -0.01em;
+    }
+
+    .blog-meta {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted);
+      display: flex; gap: 24px; align-items: center;
+      padding-bottom: 32px; border-bottom: 1px solid var(--rule);
+    }
+    .blog-meta-dot { color: var(--accent-soft); }
+
+    /* ── ARTICLE BODY ── */
+    .article {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 48px 96px;
+    }
+    @media (max-width: 720px) { .article { padding: 0 22px 64px; } }
+
+    .article p {
+      font-size: 17px; line-height: 1.8;
+      color: var(--muted); margin-bottom: 24px;
+    }
+    .article p strong { color: var(--ink); font-weight: 600; }
+    .article p em { font-style: italic; }
+    .article p:first-child { font-size: 18px; color: var(--ink); }
+
+    .article h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(26px, 3.5vw, 38px);
+      font-weight: 500; letter-spacing: -0.02em;
+      line-height: 1.2; margin: 64px 0 18px;
+      color: var(--ink);
+    }
+    .article h2 em { color: var(--accent); font-style: italic; }
+
+    .article h3 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 22px; font-weight: 500;
+      letter-spacing: -0.01em; line-height: 1.25;
+      margin: 36px 0 12px; color: var(--ink);
+    }
+
+    .article-rule {
+      border: none; border-top: 1px solid var(--rule);
+      margin: 56px 0;
+    }
+
+    /* Inline callout / pull quote */
+    .pull-quote {
+      border-left: 3px solid var(--accent);
+      padding: 6px 0 6px 24px;
+      margin: 36px 0;
+    }
+    .pull-quote p {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(20px, 2.5vw, 26px) !important;
+      font-weight: 400; font-style: italic;
+      color: var(--ink) !important;
+      line-height: 1.45; margin: 0 !important;
+    }
+
+    /* Fact box */
+    .fact-box {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 28px 32px;
+      margin: 36px 0;
+    }
+    .fact-box-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px;
+    }
+    .fact-box-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 20px;
+    }
+    .fact-item-num {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 40px; font-weight: 500;
+      letter-spacing: -0.04em; color: var(--accent);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .fact-item-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); line-height: 1.4;
+    }
+
+    /* Platform card (inline in article) */
+    .platform-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 28px 32px;
+      margin: 28px 0;
+      display: flex; gap: 24px; align-items: flex-start;
+    }
+    .platform-card-num {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 40px; font-weight: 500;
+      color: var(--accent-soft); letter-spacing: -0.04em;
+      line-height: 1; flex-shrink: 0; width: 48px;
+      color: var(--accent);
+    }
+    .platform-card-body { flex: 1; }
+    .platform-card-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px; font-weight: 500;
+      margin-bottom: 8px; line-height: 1.2;
+    }
+    .platform-card-text {
+      font-size: 14px !important; line-height: 1.7 !important;
+      color: var(--muted) !important; margin-bottom: 16px !important;
+    }
+    .platform-card-text strong { color: var(--ink) !important; }
+
+    /* Project list */
+    .project-list {
+      list-style: none; padding: 0; margin: 24px 0;
+      border: 1px solid var(--rule); border-radius: 6px; overflow: hidden;
+    }
+    .project-list li {
+      display: flex; align-items: baseline; gap: 14px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 15px; color: var(--muted); line-height: 1.5;
+    }
+    .project-list li:last-child { border-bottom: none; }
+    .project-list li:hover { background: var(--accent-soft); }
+    .project-list-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.1em;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .project-list-title { color: var(--ink); font-weight: 500; }
+
+    /* Skills band */
+    .skills-band {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 24px 0;
+    }
+    .skill-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      border: 1px solid var(--rule); padding: 5px 12px;
+      border-radius: 4px; color: var(--muted);
+    }
+
+    /* ── CONTACT ── */
+    .contact-section {
+      border-top: 1px solid var(--rule);
+      background: var(--card);
+      padding: 80px 0;
+    }
+    .contact-inner {
+      max-width: 780px; margin: 0 auto; padding: 0 48px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    }
+    @media (max-width: 780px) {
+      .contact-inner { grid-template-columns: 1fr; gap: 40px; padding: 0 22px; }
+    }
+
+    .contact-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .contact-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(26px, 3.5vw, 38px); font-weight: 500;
+      letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 16px;
+    }
+    .contact-title em { color: var(--accent); font-style: italic; }
+    .contact-body { font-size: 15px; line-height: 1.7; color: var(--muted); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .form-label .req { color: var(--accent); }
+    .form-label .opt { opacity: 0.55; text-transform: none; letter-spacing: 0; }
+    .form-input, .form-textarea {
+      width: 100%; padding: 10px 13px;
+      border: 1px solid var(--rule); border-radius: 4px;
+      font-family: 'Manrope', system-ui, sans-serif; font-size: 14px;
+      background: var(--paper); color: var(--ink);
+      transition: border-color .12s; outline: none;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); opacity: 0.5; }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-submit {
+      width: 100%; padding: 12px;
+      background: var(--ink); color: var(--paper);
+      border: 1px solid var(--ink); border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer; transition: background .12s, border-color .12s; margin-top: 6px;
+    }
+    .form-submit:hover { background: var(--accent); border-color: var(--accent); }
+    .form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    #formStatus { margin-top: 10px; font-size: 13px; text-align: center; min-height: 16px; }
+
+    /* ── FOOTER ── */
+    .footer {
+      border-top: 1px solid var(--rule); padding: 32px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    @media (max-width: 720px) { .footer { flex-direction: column; gap: 8px; text-align: center; } }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="nav-logo">AI Sprint <em>Studio</em></a>
+      <div class="nav-links">
+        <a href="#the-model">The Model</a>
+        <a href="#demand">For Companies</a>
+        <a href="#supply">For Professionals</a>
+        <a href="#matching">The Matching Engine</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" fill="currentColor"/></svg>
+        </button>
+        <a class="linkchip primary" href="#contact">Get In Touch ➺</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- BLOG HEADER -->
+  <div class="blog-header" id="top">
+    <div class="blog-eyebrow">Inside AI Sprint Studio</div>
+    <h1 class="blog-title">Matching the Right Skills<br>to the Right <em>AI Sprint</em></h1>
+    <p class="blog-subtitle">How AI Sprint Studio connects startups that need AI built fast with the experienced professionals who can build it — and why the matching layer is what makes it work.</p>
+    <div class="blog-meta">
+      <span>AI Sprint Studio</span>
+      <span class="blog-meta-dot">·</span>
+      <span>June 2026</span>
+      <span class="blog-meta-dot">·</span>
+      <span>5 min read</span>
+    </div>
+  </div>
+
+  <!-- ARTICLE -->
+  <article class="article">
+
+    <p>
+      Most startups know they need AI. What they don't have is the time, budget, or internal bandwidth to build it thoughtfully.
+      Hiring a full-time AI engineer is expensive and slow. Engaging a consulting firm means months of onboarding before anything ships.
+      So the AI backlog grows, the opportunity cost accumulates, and nothing gets built.
+    </p>
+
+    <p>
+      AI Sprint Studio was created to solve that specific problem. The model is simple: a company describes one AI capability they want built,
+      a skilled professional is matched to the project, and the sprint delivers a working solution in 40 to 80 hours.
+      <strong>One to two weeks. One concrete outcome. Real shipped code.</strong>
+    </p>
+
+    <p>
+      There's another problem this model solves — one that every hiring manager knows well.
+      Open a technical role and you can receive hundreds, sometimes thousands, of resumes.
+      You screen, you interview, you make your best guess — and you still don't really know
+      what someone can do until they're six weeks into the job.
+      With a sprint, a company gets to see exactly what a professional delivers in 40 to 80 hours,
+      working on a real problem that matters to the business.
+      <strong>No commitment to hire. No long onboarding. Just work — and then a decision you can make with confidence.</strong>
+    </p>
+
+    <p>
+      For professionals, the dynamic is equally compelling. A sprint is an opportunity to showcase real skills
+      on a real project, get paid for the work, and open a door to a longer relationship with a company
+      that has already seen what you can do.
+    </p>
+
+    <div class="fact-box">
+      <div class="fact-box-label">The Sprint at a Glance</div>
+      <div class="fact-box-grid">
+        <div>
+          <div class="fact-item-num">40–80</div>
+          <div class="fact-item-label">Sprint hours per project</div>
+        </div>
+        <div>
+          <div class="fact-item-num">1–2</div>
+          <div class="fact-item-label">Week delivery window</div>
+        </div>
+        <div>
+          <div class="fact-item-num">3</div>
+          <div class="fact-item-label">Top candidate matches returned</div>
+        </div>
+        <div>
+          <div class="fact-item-num">3</div>
+          <div class="fact-item-label">Sprint project types available</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="article-rule" id="the-model">
+
+    <h2>The Skill Matching Model</h2>
+
+    <p>
+      What makes AI Sprint Studio different from a freelance marketplace or a staffing firm is the matching layer.
+      Rather than presenting companies with a list of available contractors, the platform uses a semantic matching engine
+      to identify which professionals are actually best suited to a specific project — based on the meaning and depth
+      of their experience, not just the keywords on their profile.
+    </p>
+
+    <div class="pull-quote">
+      <p>"The people who scope your sprint are the people who build it. Senior engineers, no account managers."</p>
+    </div>
+
+    <p>
+      The system is built around three connected platforms: a <strong>demand platform</strong> where companies post sprint briefs,
+      a <strong>supply platform</strong> where professionals register their skills and availability,
+      and a <strong>matching engine</strong> that connects them. Each platform has a distinct purpose,
+      and together they form a complete pipeline — from problem statement to matched talent to shipped solution.
+    </p>
+
+    <hr class="article-rule" id="demand">
+
+    <h2>The Demand Side: <em>What Companies Need</em></h2>
+
+    <p>
+      The demand platform is for startups and growing companies that need practical AI solutions delivered quickly —
+      without the overhead of hiring, the delay of consulting retainers, or the risk of committing to a full-scale build
+      before they know if the approach works.
+    </p>
+
+    <p>
+      A company starts with a free discovery call to identify the business problem, workflow, or opportunity area.
+      From there, AI Sprint Studio scopes a focused sprint with clear deliverables, a defined timeline, and fixed pricing.
+      You know exactly what's being built, when it's due, and what success looks like — before work begins.
+    </p>
+
+    <p>
+      The sprint itself is collaborative: companies are involved throughout, not handed a black box at the end.
+      The handoff includes working code, documentation, and a clear recommendation on what to do next —
+      whether that's shipping it, iterating, hiring for it, or stopping. Every sprint ends with a decision you can act on.
+    </p>
+
+    <h3>Why companies choose AI Sprint Studio</h3>
+
+    <p>
+      The engagement model is designed to remove every usual obstacle to AI adoption.
+      No lengthy procurement cycles. No ramp-up time. No junior staff passing work up a chain.
+      The senior engineers who scope the sprint are the ones who build it.
+    </p>
+
+    <p>
+      It's particularly well-suited to companies that want to explore AI capabilities but lack internal bandwidth,
+      aren't ready for a full-time AI hire, or need rapid validation before committing a larger budget.
+      And for companies that find the right fit through a sprint, there's always an optional path to more —
+      continued engagements or even direct hires from the professional pool.
+    </p>
+
+    <div class="platform-card">
+      <div class="platform-card-num">01</div>
+      <div class="platform-card-body">
+        <div class="platform-card-title">Demand Platform — For Companies</div>
+        <p class="platform-card-text">
+          Post a sprint brief, define scope and success criteria, and get matched to the right professional.
+          Focused AI solutions delivered in 1–2 weeks without the cost or delay of traditional hiring.
+        </p>
+        <a class="linkchip primary" href="https://ai-sprint-studio-demand-army5a1gi.vercel.app/" target="_blank" rel="noopener">Visit the Demand Platform ➺</a>
+      </div>
+    </div>
+
+    <hr class="article-rule" id="supply">
+
+    <h2>The Supply Side: <em>Who Does the Work</em></h2>
+
+    <p>
+      The supply platform is for experienced practitioners — engineers, data scientists, ML specialists,
+      and technical generalists — who want to work on real AI projects, build a portfolio of demonstrable shipped work,
+      and collaborate with senior technical leaders on meaningful problems.
+    </p>
+
+    <p>
+      Sprints run 1 to 2 weeks, which makes them practical to take on alongside full-time work, studies,
+      or other commitments. Every sprint you complete produces something concrete you can point to —
+      not a tutorial, not a toy project, but a real solution a real company uses.
+    </p>
+
+    <p>
+      The supply platform also serves a career-development purpose. Sprint projects are specifically designed
+      to let practitioners apply and deepen skills that might be missing from their portfolio:
+      RAG pipelines, document processing, LLM evaluation, semantic search.
+      Each sprint is an opportunity to fill a gap in context, not in isolation.
+    </p>
+
+    <h3>The depth of expertise behind every sprint</h3>
+
+    <p>
+      The professional pool spans the full technology stack. Companies aren't limited to a narrow slice of AI talent —
+      they can draw on expertise across every layer of a modern technical organization:
+    </p>
+
+    <div class="skills-band">
+      <span class="skill-tag">AI &amp; Machine Learning</span>
+      <span class="skill-tag">Data Science &amp; Analytics</span>
+      <span class="skill-tag">Software Development</span>
+      <span class="skill-tag">Web &amp; Mobile</span>
+      <span class="skill-tag">DevOps &amp; Cloud</span>
+      <span class="skill-tag">Databases</span>
+      <span class="skill-tag">Networking &amp; Systems</span>
+      <span class="skill-tag">Wireless, Edge &amp; Security</span>
+      <span class="skill-tag">SAP &amp; ERP</span>
+      <span class="skill-tag">Quality &amp; Compliance</span>
+      <span class="skill-tag">Product Management</span>
+      <span class="skill-tag">Project &amp; Program Management</span>
+      <span class="skill-tag">Leadership &amp; Operations</span>
+      <span class="skill-tag">Marketing &amp; Communications</span>
+      <span class="skill-tag">Business Coaching</span>
+    </div>
+
+    <div class="platform-card">
+      <div class="platform-card-num">02</div>
+      <div class="platform-card-body">
+        <div class="platform-card-title">Supply Platform — For Professionals</div>
+        <p class="platform-card-text">
+          Register your skills and availability, apply to sprint projects, and build a portfolio of real shipped AI work.
+          Short commitments, senior collaboration, and a direct path to continued engagement with the companies you help.
+        </p>
+        <a class="linkchip primary" href="https://ai-sprint-studio-supply.vercel.app/" target="_blank" rel="noopener">Visit the Supply Platform ➺</a>
+      </div>
+    </div>
+
+    <hr class="article-rule" id="matching">
+
+    <h2>The Matching Engine: <em>How It Connects Them</em></h2>
+
+    <p>
+      The heart of the system is the matching engine. When a company posts a project brief, the platform
+      doesn't return a keyword-ranked list — it uses semantic embeddings to understand the actual intent
+      behind the proposal and the genuine depth of each professional's experience, then surfaces
+      the <strong>top three candidates with compatibility scores</strong>.
+    </p>
+
+    <p>
+      The engine is powered by Google's Gemini embedding model. Professional profiles are pre-embedded
+      when they register. When a new project brief arrives, it's embedded the same way, and cosine similarity
+      is used to rank every professional in the pool against it. The result is a shortlist of three —
+      the candidates most likely to understand the problem and deliver the right solution.
+    </p>
+
+    <div class="pull-quote">
+      <p>"Semantic matching understands the intent behind the proposal — not just the keywords on a profile."</p>
+    </div>
+
+    <p>
+      This matters because the gap between a keyword match and a genuine skill match is where most staffing
+      falls apart. Two engineers might both list "NLP" on their profiles but have very different depths of
+      relevant experience. The semantic approach captures that difference, which means companies start
+      every sprint with a much higher probability that the matched professional is actually the right person.
+    </p>
+
+    <div class="platform-card">
+      <div class="platform-card-num">03</div>
+      <div class="platform-card-body">
+        <div class="platform-card-title">Matching Platform — The Engine</div>
+        <p class="platform-card-text">
+          Enter a project proposal and instantly see the top three professional matches, ranked by semantic similarity.
+          Powered by Google Gemini embeddings and cosine similarity — understands skill depth, not just keyword overlap.
+        </p>
+        <a class="linkchip primary" href="https://ai-sprint-studio-matching.vercel.app/" target="_blank" rel="noopener">Try the Matching Engine ➺</a>
+      </div>
+    </div>
+
+    <hr class="article-rule">
+
+    <h2>What Gets Built: <em>Sprint Project Types</em></h2>
+
+    <p>
+      Sprints are scoped around specific, deliverable AI capabilities — each one designed to produce
+      a concrete outcome within 1 to 2 weeks. The current flagship project types are:
+    </p>
+
+    <ul class="project-list">
+      <li><span class="project-list-num">01</span><span><span class="project-list-title">Website Rebranding</span> — A premium website built end-to-end by the team. Founders have customers, products, and fundraising to worry about — we build the site for you, with experience from the Skill Forward site and a website for an Oregon accelerator startup.</span></li>
+      <li><span class="project-list-num">02</span><span><span class="project-list-title">Media Extraction Pipelines</span> — Turn PDFs, audio, and video into structured data for customer-facing sites, internal workflows, search, summaries, or downstream product features.</span></li>
+      <li><span class="project-list-num">03</span><span><span class="project-list-title">AI Feature Prototypes</span> — Build and share an AI capability inside your product so you can pressure-test it with real users before deciding whether to build it out fully.</span></li>
+    </ul>
+
+    <hr class="article-rule">
+
+    <h2>What Comes Next</h2>
+
+    <p>
+      The three platforms — demand, supply, and matching — are each live and operational. Companies can post sprint briefs,
+      professionals can register and apply, and the matching engine is available to try directly.
+      The system is designed to test real demand and real supply simultaneously, so the matching layer
+      is always working with current, verified data on both sides.
+    </p>
+
+    <p>
+      If you're a company with an AI challenge you'd like to scope as a sprint, or a professional
+      who wants to work on real AI projects and build a portfolio of shipped work,
+      both platforms are open. Or if you just want to understand how the matching engine works,
+      you can try it directly — paste in a project description and see which profiles come back.
+    </p>
+
+  </article>
+
+  <!-- CONTACT -->
+  <div class="contact-section" id="contact">
+    <div class="contact-inner">
+
+      <div>
+        <div class="contact-label">Get In Touch</div>
+        <h2 class="contact-title">Interested in<br><em>AI Sprint Studio?</em></h2>
+        <p class="contact-body">
+          Whether you're a company with an AI challenge to scope, a professional looking for sprint work,
+          or simply curious about how the platform works — send us a message and we'll respond within one business day.
+        </p>
+      </div>
+
+      <!--
+        SETUP: Sign up at https://formspree.io with your email address, create a new form,
+        and replace YOUR_FORM_ID in the action URL below with the ID they give you.
+        Your email address will never appear in the page source.
+      -->
+      <form id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" onsubmit="handleSubmit(event)">
+
+        <div class="form-group">
+          <label class="form-label" for="fname">Name <span class="req">*</span></label>
+          <input class="form-input" type="text" id="fname" name="name" required autocomplete="name" placeholder="Your full name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="femail">Email <span class="req">*</span></label>
+          <input class="form-input" type="email" id="femail" name="email" required autocomplete="email" placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fcompany">Company <span class="opt">(optional)</span></label>
+          <input class="form-input" type="text" id="fcompany" name="company" autocomplete="organization" placeholder="Your company or organisation">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fmessage">Message <span class="opt">(optional)</span></label>
+          <textarea class="form-textarea" id="fmessage" name="message"
+            placeholder="Tell us about your interest — are you a company looking to run a sprint, a professional wanting to contribute, or something else?"></textarea>
+        </div>
+
+        <button type="submit" class="form-submit" id="submitBtn">Send Message ➺</button>
+        <p id="formStatus"></p>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap footer">
+      <span>© 2026 AI Sprint Studio</span>
+      <span>Match the right skill to the right sprint.</span>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="linkchip" href="https://ai-sprint-studio-demand-army5a1gi.vercel.app/" target="_blank" rel="noopener">For Companies ➺</a>
+        <a class="linkchip" href="https://ai-sprint-studio-supply.vercel.app/" target="_blank" rel="noopener">For Professionals ➺</a>
+        <a class="linkchip" href="https://ai-sprint-studio-matching.vercel.app/" target="_blank" rel="noopener">Matching Engine ➺</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const btn  = document.getElementById('themeToggle');
+    const SUN  = `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="3" fill="currentColor"/><g stroke="currentColor"><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/><line x1="3" y1="3" x2="4.5" y2="4.5"/><line x1="11.5" y1="11.5" x2="13" y2="13"/><line x1="3" y1="13" x2="4.5" y2="11.5"/><line x1="11.5" y1="4.5" x2="13" y2="3"/></g></svg>`;
+    const MOON = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7Z" fill="currentColor"/></svg>`;
+
+    const saved = localStorage.getItem('theme') || 'light';
+    root.setAttribute('data-theme', saved);
+    btn.innerHTML = saved === 'light' ? MOON : SUN;
+    btn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      btn.innerHTML = next === 'light' ? MOON : SUN;
+    });
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      const form   = document.getElementById('contactForm');
+      const status = document.getElementById('formStatus');
+      const sbtn   = document.getElementById('submitBtn');
+      sbtn.disabled = true;
+      sbtn.textContent = 'Sending…';
+      status.style.color = 'var(--muted)';
+      status.textContent = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }
+        });
+        if (res.ok) {
+          status.style.color = '#2a7d46';
+          status.textContent = '✓ Message sent — we\'ll be in touch within one business day.';
+          form.reset();
+        } else {
+          const j = await res.json().catch(() => ({}));
+          status.style.color = 'var(--accent)';
+          status.textContent = j.errors ? j.errors.map(e => e.message).join(', ') : 'Something went wrong. Please try again.';
+          sbtn.disabled = false; sbtn.textContent = 'Send Message ➺';
+        }
+      } catch {
+        status.style.color = 'var(--accent)';
+        status.textContent = 'Could not connect. Please check your connection and try again.';
+        sbtn.disabled = false; sbtn.textContent = 'Send Message ➺';
+      }
+    }
+  </script>
+
+</body>
+</html>
